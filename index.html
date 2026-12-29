@@ -68,20 +68,20 @@ input[type=text],input[type=search],input[type=date]{height:48px;border:1.5px so
 .strip div{max-width:1080px;margin:auto;padding:8px 16px;display:flex;align-items:center;gap:12px}
 .strip b{font:800 19px/1 U;flex:1}
 .strip button{border-color:#000;padding:0 14px}
-#back{width:44px;padding:0;font-size:22px;line-height:1;flex:none}
+#back{width:44px;padding:0;border:0;margin:0 -6px 0 -12px;display:grid;place-items:center;flex:none}
 .strip :focus-visible{outline-color:#000}
 #s1{max-width:1080px;margin:auto;padding:32px 16px 64px}
 #s1 h1{font-size:32px;margin-bottom:32px}
 #s1 h2{font-size:18px;font-weight:300;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:36px}
 @media(min-width:820px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
-.task{padding:0;border-radius:18px;overflow:hidden;text-align:left;display:flex;flex-direction:column;background:#121211}
-.task canvas{display:block;width:100%;aspect-ratio:1;background:#3a3a38}
-.task span{padding:14px 14px 16px;font-weight:800;font-size:16px;line-height:1.25}
+.task{padding:0;border-radius:18px;overflow:hidden;text-align:left;display:flex;flex-direction:column;background:#141413;border-color:#2b2b28}
+.task canvas{display:block;width:100%;height:auto;background:#000}
+.task span{padding:12px 14px 14px;border-top:1.5px solid #2b2b28;flex:1;font-weight:800;font-size:16px;line-height:1.25}
 .task small{display:block;font-weight:600;font-size:14px;color:var(--soft);margin-top:4px}
 </style>
 <div id="ask" role="alertdialog" aria-labelledby="askt" hidden><div><p id="askt"></p><button id="stay" class="go">Залишитися</button><button id="exit">Вийти</button></div></div>
-<header class="strip" id="strip" hidden><div><button id="back" aria-label="Назад">←</button><b id="bname"></b><button id="swap">Змінити клуб</button></div></header>
+<header class="strip" id="strip" hidden><div><button id="back" aria-label="Назад"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5"/></svg></button><b id="bname"></b><button id="swap" aria-label="Змінити клуб">Змінити</button></div></header>
 <main id="s1" hidden>
 <h1>Що робимо?</h1>
 <h2>Сторіс з відео</h2><div class="grid" id="tv"></div>
@@ -96,6 +96,11 @@ input[type=text],input[type=search],input[type=date]{height:48px;border:1.5px so
 .form h1{font-size:30px}.form h2{font-size:18px;margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .row input{flex:1 1 150px;width:auto}
+.pickdate{position:relative;min-height:44px;border:1.5px solid var(--edge);border-radius:22px;padding:0 16px;display:flex;align-items:center;cursor:pointer}
+.pickdate.on{background:var(--y);border-color:var(--y);color:#000;font-weight:800}
+.pickdate:focus-within{outline:3px solid var(--y);outline-offset:2px}
+.row .pickdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;margin:0;cursor:pointer}
+.pickdate input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .list{margin-top:12px;border-top:1.5px solid var(--line)}
 .list button,.picked{width:100%;border:0;border-bottom:1.5px solid var(--line);border-radius:0;padding:12px 4px;text-align:left;display:block;min-height:56px}
 .list b,.picked b{display:block;font-weight:800;font-size:17px}
@@ -114,7 +119,7 @@ input[type=text],input[type=search],input[type=date]{height:48px;border:1.5px so
 <main class="wrap" id="s2" hidden>
 <section class="form" id="form"></section>
 <style>
-.stage{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:linear-gradient(#5b5b57,#33332f);touch-action:pan-y;max-width:400px;margin:auto}
+.stage{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#1d1d1b;touch-action:pan-y;max-width:400px;margin:auto}
 .stage video,.stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:default}
 .stage video:not([controls]){opacity:.01;pointer-events:none}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -3708,6 +3713,7 @@ const SRC={vin:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABDgAAAeACAYAAAArYe
 const Y='#fff601';
 const FONT={L:'300 {}px U',S:'600 {}px U',B:'700 {}px U',X:'800 {}px U',F:'400 {}px Furore',H:'700 {}px Hand',G:'400 {}px Vibes',M:'800 {}px M'};
 const font=(k,z)=>FONT[k].replace('{}',z);
+let flat=false;              // для обкладинок: лише головний текст, без затемнення і дрібних рядків
 let c;                       // активний контекст
 // ширина рядка разом з трекінгом (ls у px після кожної літери)
 function wid(s,k,z,ls=0){c.font=font(k,z);return c.measureText(s).width+ls*s.length}
@@ -3726,7 +3732,7 @@ const KADR={g:{s:'ПРОСП. ПЕТРА ГРИГОРЕНКА, 10/14',x:554.86,b
 
 // накладка заняття (групове, дитяче, розвивальне, з тренером)
 function drawClass(o,kind,br){
-  c.drawImage(IMG.vin,0,0,1080,1920);
+  if(!flat)c.drawImage(IMG.vin,0,0,1080,1920);
   for(const [s,x,b,z,t,f,w] of o.t)mid(s,x,b,f,z,t*z/1000,'#fff',w);
   for(const [x,b,runs] of o.i){
     let W=0;for(const [s,k,z,t] of runs)W+=wid(s,k,z,t*z/1000);
@@ -3739,7 +3745,7 @@ function drawClass(o,kind,br){
     put('ГРУПОВЕ',-88.74,14.25,'F',34.82,22*34.82/1000,'#111');c.restore();
   }
   if(o.a){const [s,x,y,z]=o.a;c.save();c.translate(x,y);c.rotate(-3*Math.PI/180);mid(s,0,0,'H',z,0,Y);c.restore()}
-  if(kind==='kids'||kind==='dev'){const A=KADR[br],ls=A.t*A.z/1000,W=wid(A.s,'L',A.z,ls);
+  if(!flat&&(kind==='kids'||kind==='dev')){const A=KADR[br],ls=A.t*A.z/1000,W=wid(A.s,'L',A.z,ls);
     mid(A.s,A.x,A.b,'L',A.z,ls,'#fff');
     pin(A.x-W/2-20.2,A.b-12.4);}
 }
@@ -3759,7 +3765,7 @@ function drawSlots(people,date,adr){
   const T=1066+312-rows.reduce((a,r)=>a+r.h,0);
   const g=c.createLinearGradient(0,0,0,1920),st=(y,a)=>g.addColorStop(Math.max(0,Math.min(1,y/1920)),`rgba(0,0,0,${a})`);
   st(0,.4);st(Math.max(0,Math.min(240,T-420)),0);st(T-306,0);st(T-91,.55);st(T+124,.9);st(Math.min(T+394,1900),1);
-  c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  if(!flat){c.fillStyle=g;c.fillRect(0,0,1080,1920)}
   lin('ТРЕНУВАННЯ',70,T,104,'B',-1,'#fff');
   lin('з тренером',73,T+110,66,'L',-.6,Y);
   lin(date,R,T+141,30,'L',0,'#fff',true);
@@ -3769,8 +3775,8 @@ function drawSlots(people,date,adr){
     r.tl.forEach((l,i)=>l.forEach((t,k)=>lin(t,458+k*194,y+30+i*62,44,'B',-1,'#fff')));
     y+=r.h;
   }
-  lin('вільні віконця — пиши у Direct',76,adr?1700:1712,30,'L',0,'#fff');
-  if(adr)lin(adr,76,1752,24,'L',0,'#bebebe');
+  if(!flat)lin('вільні віконця — пиши у Direct',76,adr?1700:1712,30,'L',0,'#fff');
+  if(adr&&!flat)lin(adr,76,1752,24,'L',0,'#bebebe');
   return{T,long:rows.some(r=>r.nl.some(s=>wid(s,'L',44,-.4)>NAMEW+14))};
 }
 
@@ -3780,16 +3786,16 @@ function drawBeauty(o){
   const up=Math.max(0,rows.length-1)*82,W='#f5f1ec',bg=a=>`rgba(18,14,12,${a})`;
   const g=c.createLinearGradient(0,0,0,1920),st=(y,a)=>g.addColorStop(Math.max(0,Math.min(1,y/1920)),bg(a));
   st(0,.45);st(163,0);st(425-up,0);st(650-up,.12);st(1000-up,.75);st(1235-up,1);
-  c.fillStyle=g;c.fillRect(0,0,1080,1920);
-  mid('BEAUTY CONTROL · FACE & BODY',543,172,'M',22,7.1,'rgba(245,241,236,.8)');
+  if(!flat){c.fillStyle=g;c.fillRect(0,0,1080,1920)}
+  if(!flat)mid('BEAUTY CONTROL · FACE & BODY',543,172,'M',22,7.1,'rgba(245,241,236,.8)');
   mid(o.s,540,1112-up,'G',72,0,Y);
   mid(o.h,540,1231-up,'B',104,1,W);mid('ВІКОНЦЯ',540,1337-up,'B',104,1,W);
   const d1=o.d[0],d2=o.d[1],w1=wid(d1,'L',40),w2=wid(d2,'B',40),x=540-(w1+w2)/2;
   put(d1,x,1415-up,'L',40,0,W);put(d2,x+w1,1415-up,'B',40,0,W);
   rows.forEach((r,i)=>{const y=1543-up+i*82,P=31,ws=r.map(t=>wid(t,'L',54)+2*P);let L=540-ws.reduce((a,b)=>a+b,0)/2;
     r.forEach((t,k)=>{put(t,L+P,y,'L',54,0,W);if(k){c.fillStyle='rgba(255,246,1,.45)';c.fillRect(L-.75,y-52,1.5,66)}L+=ws[k]})});
-  mid('твій час — твоя краса',540,1697,'G',64,0,Y);
-  mid('ВУЛ. РОГАНСЬКА, 117А',543,1770,'M',23.5,4.8,'rgba(245,241,236,.62)');
+  if(!flat)mid('твій час — твоя краса',540,1697,'G',64,0,Y);
+  if(!flat)mid(o.adr,543,1770,'M',23.5,4.8,'rgba(245,241,236,.62)');
   return{T:1040-up,long:wid(o.s,'G',72)>960};
 }
 
@@ -3804,7 +3810,7 @@ const TASK={
   dev:{t:'Розвивальне заняття',v:1,pick:'Яке заняття?'},
   coach:{t:'Тренування з тренером',v:1,pick:'Хто тренер?'},
   slots:{t:'Тренери',s:'вільний час на день'},
-  beauty:{t:'Манікюр',s:'Beauty Control',only:'r'},   // студія є лише на Роганській
+  beauty:{t:'Манікюр',s:'Beauty Control'},
 };
 const MON='січня лютого березня квітня травня червня липня серпня вересня жовтня листопада грудня'.split(' ');
 const hm=(a,b,half)=>{const o=[];for(let h=a;h<=b;h++){o.push(String(h).padStart(2,'0')+':00');if(half)o.push(String(h).padStart(2,'0')+':30')}return o};
@@ -3830,14 +3836,14 @@ function ready(){
   return S.pick>=0;
 }
 const SAMPLE={
-  slots:br=>[{n:first(CLASSES[br].coach[0]),t:['11:00','14:00','16:00']},{n:first(CLASSES[br].coach[1]),t:['12:00','15:00','18:00']},{n:first(CLASSES[br].coach[3]),t:['10:00','13:00','17:00']}],
+  slots:br=>[{n:first(CLASSES[br].coach[0]),t:['11:00','14:00','16:00']},{n:first(CLASSES[br].coach[1]),t:['12:00','15:00','18:00']}],
   beauty:['12:00','13:00','16:30','17:30']};
 function paint(ctx,task,sample){
   c=ctx;
   if(task==='slots')return drawSlots(sample?SAMPLE.slots(S.br):S.people.filter(p=>p.n.trim()&&p.t.length),words(S.date),ADR[S.br]);
   if(task==='beauty'){
     const rel=S.date===plus(0)?'сьогодні, ':S.date===plus(1)?'завтра, ':'';
-    return drawBeauty({t:sample?SAMPLE.beauty:S.times,s:sample?'манікюр':(S.svc.trim().toLowerCase()||'манікюр')+(S.off?' −'+S.off+'%':''),h:sample?'ВІЛЬНІ':S.head,d:rel?[rel,dm(S.date)]:['',words(S.date)]});
+    return drawBeauty({t:sample?SAMPLE.beauty:S.times,s:sample?'манікюр':(S.svc.trim().toLowerCase()||'манікюр')+(S.off?' −'+S.off+'%':''),h:sample?'ВІЛЬНІ':S.head,adr:KADR[S.br].s,d:rel?[rel,dm(S.date)]:['',words(S.date)]});
   }
   drawClass(CLASSES[S.br][task][sample?0:S.pick],task,S.br);
 }
@@ -3886,15 +3892,25 @@ document.addEventListener('visibilitychange',async()=>{
   if(long||(S.date<plus(0)&&now===2&&!TASK[S.task]?.v)){leave();go(0,false);try{history.replaceState({scr:0},'')}catch(e){}}
   if(long&&tag){const t=await newest();if(t&&t!==tag&&now===0)location.reload()}
 });
+// обкладинка: справжній напис зі сторіс, по центру на чорному; розмір тексту в межах групи однаковий
+const CW=600,CH=440;
+function box(k){
+  const v=el('canvas',{width:270,height:480}),x=v.getContext('2d',{willReadFrequently:true});x.scale(.25,.25);paint(x,k,true);
+  const p=x.getImageData(0,0,270,480).data;let l=270,r=0,t=480,b=0;
+  for(let y=0;y<480;y++)for(let z=0;z<270;z++)if(p[(y*270+z)*4+3]>70){if(z<l)l=z;if(z>r)r=z;if(y<t)t=y;if(y>b)b=y}
+  return{x:l*4,y:t*4,w:(r-l+1)*4,h:(b-t+1)*4};
+}
+function covers(keys){
+  flat=true;try{const B=keys.map(box),s=Math.min(...B.map(b=>Math.min(CW*.86/b.w,CH*.74/b.h)));
+    return keys.map((k,i)=>{const b=B[i],v=el('canvas',{width:CW,height:CH}),x=v.getContext('2d');v.setAttribute('aria-hidden','true');
+      x.translate(CW/2,CH/2);x.scale(s,s);x.translate(-b.x-b.w/2,-b.y-b.h/2);paint(x,k,true);return v});
+  }finally{flat=false}
+}
 function tasks(){
-  for(const [box,vid] of [['tv',1],['tw',0]])$(box).replaceChildren(...Object.entries(TASK).filter(([,t])=>!!t.v===!!vid&&(!t.only||t.only===S.br)).map(([k,t])=>{
-    const v=el('canvas',{width:540,height:540}),x=v.getContext('2d');
-    // показуємо нижню частину сторіс, де весь текст
-    x.scale(.5,.5);x.translate(0,k==='slots'||k==='beauty'?-840:-800);
-    const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#77776f');g.addColorStop(1,'#33332f');x.fillStyle=g;x.fillRect(0,0,1080,1920);
-    paint(x,k,true);v.setAttribute('aria-hidden','true');
+  for(const [id,vid] of [['tv',1],['tw',0]]){const T=Object.entries(TASK).filter(([,t])=>!!t.v===!!vid),pics=covers(T.map(([k])=>k));$(id).replaceChildren(...T.map(([k,t],i)=>{
+    const v=pics[i];
     const n=(CLASSES[S.br][k]||[]).length,b=el('button',{className:'task',id:'task-'+k},v,el('span',{},t.t,el('small',{textContent:t.s||(k==='coach'?plural(n,'тренер','тренери','тренерів'):plural(n,'заняття','заняття','занять'))})));
-    b.onclick=()=>{S.task=k;go(2)};return b}));
+    b.onclick=()=>{S.task=k;go(2)};return b}))}
 }
 const plural=(n,a,b,m)=>n+' '+(n%10===1&&n%100!==11?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:m);
 
@@ -3921,12 +3937,14 @@ function picker(T){
   q.oninput=fill;fill();box.append(q,L);return box;
 }
 function dates(){
-  const a=el('button',{id:'today',textContent:'Сьогодні'}),b=el('button',{id:'tomorrow',textContent:'Завтра'}),d=el('input',{type:'date',id:'date',min:plus(0)});
-  d.setAttribute('aria-label','Інша дата');
-  const up=()=>{press(a,S.date===plus(0));press(b,S.date===plus(1));d.value=S.date};up();
+  const a=el('button',{id:'today',textContent:'Сьогодні'}),b=el('button',{id:'tomorrow',textContent:'Завтра'}),d=el('input',{type:'date',id:'date',min:plus(0)}),t=el('span',{}),own=el('label',{className:'pickdate'},t,d);
+  d.setAttribute('aria-label','Обрати іншу дату');
+  const up=()=>{const x=S.date===plus(0),y=S.date===plus(1);press(a,x);press(b,y);d.value=S.date;own.classList.toggle('on',!x&&!y);t.textContent=x||y?'Обрати дату':words(S.date)};up();
   const set=v=>{const d0=S.date;S.date=v;up();change();if((d0===plus(0))!==(v===plus(0)))form()};
-  a.onclick=()=>set(plus(0));b.onclick=()=>set(plus(1));d.onchange=()=>d.value?set(d.value):up();
-  return el('div',{},el('h2',{textContent:'Дата'}),el('div',{className:'row'},a,b,d));
+  a.onclick=()=>set(plus(0));b.onclick=()=>set(plus(1));
+  d.onclick=()=>{try{d.showPicker?.()}catch(e){}};
+  d.onchange=()=>d.value&&d.value>=plus(0)?set(d.value):up();
+  return el('div',{},el('h2',{textContent:'Дата'}),el('div',{className:'row'},a,b,own));
 }
 // сітка годин; arr — масив обраного часу
 function hours(id,arr,max,from,to){
@@ -3986,24 +4004,21 @@ function show(){
   if(lay){x.globalAlpha=lay.ok?1:.55;x.drawImage(lay,0,0)}
 }
 let shown=0;(function loop(t=0){requestAnimationFrame(loop);if(t-shown>30&&now===2&&M?.kind==='video'&&!R&&!job&&M.el.readyState>1){shown=t;show()}})();
-// на телефоні перегляд нижче за форму: спершу показуємо, що вийшло, і лише тоді зберігаємо
-let seen=false;
-new IntersectionObserver(e=>{seen=e.at(-1).intersectionRatio>.55;if(now===2)bar()},{threshold:[.5,.6]}).observe($('stage'));
 function bar(){
   const T=TASK[S.task];if(!T)return;
   const ok=ready(),g=$('go'),a=$('alt'),L=t=>$('golab').textContent=t;
   g.classList.toggle('run',!!job);g.disabled=false;$('prog').style.width=job?job.p*100+'%':0;
   $('ov').hidden=!!R;$('add').hidden=!!M||!!R;$('tools').hidden=!M||!!R;$('cut').hidden=$('snd').hidden=M?.kind!=='video';
   a.hidden=false;$('addlab').textContent=T.v?'Додай відео':'Додай фото чи відео';
+  $('other').textContent=M?.kind==='photo'?'Інше фото':'Інше відео';
   if(job){g.disabled=true;L(`${job.live?'Записую':'Готую відео'}… ${Math.round(job.p*100)}%`);a.textContent='Скасувати'}
   else if(R){L(R.kind==='video'?'Зберегти відео':'Зберегти сторіс');a.textContent=T.v?'Ще одне':'Змінити'}
   else if(!ok){L(S.task==='coach'?'Обери тренера':T.v?'Обери заняття':'Познач вільний час');g.disabled=true;a.hidden=true}
   else if(M){L(M.kind==='video'?'Зробити відео':'Зробити сторіс');a.textContent='Лише PNG'}
-  else if(T.v){L('Додати відео');a.textContent='Лише PNG'}
-  else{L(seen||innerWidth>=820?'Зберегти PNG':'Переглянути');a.textContent='+ Фото чи відео'}
+  else{L(T.v?'Додати відео':'Додати фото чи відео');a.textContent='Лише PNG'}
   const w=note||(info.long?(S.task==='beauty'?'Текст задовгий, скороти його.':'Ім’я задовге, скороти його.'):info.T<620&&ok?'Забагато рядків: текст може закрити обличчя.':'');
   $('warn').hidden=!w;$('warn').textContent=w;
-  $('hint').textContent=job?(job.live?'Записую відео у звичайній швидкості: '+Math.round(M.b-M.a)+' с. Не закривай сторінку.':(job.left>1?'Лишилося приблизно '+(job.left>90?Math.round(job.left/60)+' хв':Math.ceil(job.left/5)*5+' с')+'. ':'')+'Не закривай сторінку й не гаси екран.'):R?'Перевір, чи все правильно, і збережи.':M?(slack()?'Потягни кадр, щоб посунути його.':''):T.v?'Відео з телефона нікуди не завантажується: усе робиться просто тут.':'PNG прозорий: поклади його поверх відео в Instagram. Або додай відео чи фото тут і забери готову сторіс.';
+  $('hint').textContent=job?(job.live?'Записую відео у звичайній швидкості: '+Math.round(M.b-M.a)+' с. Не закривай сторінку.':(job.left>1?'Лишилося приблизно '+(job.left>90?Math.round(job.left/60)+' хв':Math.ceil(job.left/5)*5+' с')+'. ':'')+'Не закривай сторінку й не гаси екран.'):R?'Перевір, чи все правильно, і збережи.':M?(slack()?'Потягни кадр, щоб посунути його.':''):T.v?'Відео з телефона нікуди не завантажується: усе робиться просто тут.':'Додай фото чи відео на фон і забери готову сторіс. Або збережи лише прозорий PNG, щоб накласти його самостійно.';
 }
 
 // ---------- відео і фото ----------
@@ -4026,7 +4041,7 @@ function load(file){
       if(e.play){watch(e);e.onerror=()=>console.warn('preview',e.error?.message);e.play().catch(()=>{})}
 
     }
-    place();draw();
+    place();draw();if(innerWidth<820)$('show').scrollIntoView({block:'start',behavior:'smooth'});
     if(vid&&dur>STORY+.5)say('Сторіс вміщує до 60 секунд. Обери потрібний шматок.',9000);
     else if(crop().width*(scale||1)<960)say((vid?'Відео':'Фото')+' маленьке ('+Math.round(M.w*(M.scale||1))+'×'+Math.round(M.h*(M.scale||1))+'), тому сторіс буде не дуже чітка. Якщо його переслали в Telegram, попроси надіслати файлом.',15000)};
   const bad=why=>{if(my!==turn)return;URL.revokeObjectURL(url);say((vid?'Не вдалося відкрити це відео.':'Не вдалося відкрити фото. Спробуй інше.')+(why?' Код: '+why:''),30000);draw()};
@@ -4420,11 +4435,10 @@ function png(){
 }
 $('go').onclick=()=>{clearTimeout(timer);
   if(job||!ready())return;
-  if(R){const r=R;save(R.blob,R.name).then(ok=>{if(ok&&R===r){r.saved=true;say(r.kind==='video'?'Відео збережено або надіслано.':'Сторіс збережено або надіслано.')}})}else if(M)M.kind==='video'?video():photo();else if(TASK[S.task].v)pickFile();else if(!seen&&innerWidth<820)$('show').scrollIntoView({block:'start',behavior:'smooth'});else png()};
+  if(R){const r=R;save(R.blob,R.name).then(ok=>{if(ok&&R===r){r.saved=true;say(r.kind==='video'?'Відео збережено або надіслано.':'Сторіс збережено або надіслано.')}})}else if(M)M.kind==='video'?video():photo();else pickFile()};
 $('alt').onclick=()=>{
   if(job){stop();bar()}
   else if(R)guard(()=>{done(null);if(TASK[S.task].v){drop();S.pick=-1;form();draw();scrollTo(0,0)}})
-  else if(!M&&!TASK[S.task].v)pickFile();
   else png()};
 (async()=>{try{saver=await self.claude?.use?.('downloads')||null}catch(e){}})();
 
